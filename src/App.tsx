@@ -65,8 +65,8 @@ export default function App() {
   const chatDragStart = useRef<{ x: number; y: number } | null>(null);
   const [chatFloatingBottom, setChatFloatingBottom] = useState(false);
   const [awaitingInfraOverlay, setAwaitingInfraOverlay] = useState(false);
-  const [mapCenter, setMapCenter] = useState<string>('-74.03131343667845,40.761717806888804');
-  const [mapScale, setMapScale] = useState<string>('72223.819286');
+  const [mapCenter, setMapCenter] = useState<string>('-80.16200440365937,25.87478023462914');
+  const [mapScale, setMapScale] = useState<string>('577790.554289');
   const [mapMarkers, setMapMarkers] = useState<Array<{ id: string; lat: number; lon: number; color: string }>>([]);
 
   // Removed simulated sample resources and related chat helper
@@ -398,10 +398,10 @@ export default function App() {
         <div className="w-full h-[300px] border border-border rounded-lg overflow-hidden">
           <arcgis-embedded-map
             style={{ height: '100%', width: '100%', display: 'block' }}
-            item-id="6cfd425bdabc430789213e791dc6acb9"
+            item-id="c1a7e5587f4941f49d340d49dc7a0000"
             theme="light"
-            center="-74.03131343667845,40.761717806888804"
-            scale="72223.819286"
+            center="-80.16200440365937,25.87478023462914"
+            scale="577790.554289"
             portal-url="https://disastertech.maps.arcgis.com"
           />
         </div>
@@ -576,7 +576,7 @@ export default function App() {
                         <div className="w-full border border-border rounded-lg overflow-hidden bg-card relative" style={{ height: '600px', width: '700px' }}>
                           <arcgis-embedded-map
                             style={{ height: '600px', width: '100%', display: 'block' }}
-                            item-id="6cfd425bdabc430789213e791dc6acb9"
+                            item-id="c1a7e5587f4941f49d340d49dc7a0000"
                             theme="light"
                             center="-74.03131343667845,40.761717806888804"
                             scale="72223.819286"
@@ -697,7 +697,7 @@ export default function App() {
           <div className="absolute inset-0">
             <arcgis-embedded-map
               style={{ height: '100%', width: '100%', display: 'block' }}
-              item-id="6cfd425bdabc430789213e791dc6acb9"
+              item-id="c1a7e5587f4941f49d340d49dc7a0000"
               theme="light"
               center={mapCenter}
               scale={mapScale}
@@ -775,7 +775,7 @@ export default function App() {
                 boxShadow: '0 0 20px rgba(147, 51, 234, 0.2), 0 0 40px rgba(147, 51, 234, 0.1)'
               }}
             >
-              <span>My AOR: New York</span>
+              <span>DHS HQ</span>
               <button
                 onClick={() => {
                   setMapCenter('-74.0060,40.7128');

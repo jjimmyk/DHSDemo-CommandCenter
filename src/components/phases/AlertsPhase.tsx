@@ -171,30 +171,17 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
   const [alerts, setAlerts] = useState<AlertItem[]>(
     data.alerts || [
       {
-        id: 'al-activation',
-        title: 'Activation Request: Incident Alpha',
-        source: 'Incident Command',
-        severity: 'Advisory',
-        issuedAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        id: 'al-uas-seattle',
+        title: 'Intelligence Alert: Suspected UAS Cargo – Port of Seattle',
+        source: 'Grist Mill',
+        severity: 'Critical',
+        issuedAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
+        expiresAt: new Date(Date.now() + 12 * 60 * 60 * 1000).toISOString(),
         status: 'Active',
-        description: 'Activation request received for Incident Alpha. Incident Management Team deployment pending approval. Respond to acknowledge and confirm resource availability.',
-        timeSent: new Date(Date.now() - 4 * 60 * 1000).toISOString(),
-        sentBy: 'ops.center@sector-ny.uscg.mil',
-        location: 'Sector New York - Operations Center'
-      },
-      {
-        id: 'al0',
-        title: 'Civil Disturbance Emerging Near MetLife Stadium',
-        source: 'Grist Mill via social media',
-        severity: 'Watch',
-        issuedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-        expiresAt: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(),
-        status: 'Active',
-        description: 'Social media monitoring indicates developing civil disturbance approximately 0.5 miles from MetLife Stadium main entrance. Crowd estimated at 200-300 individuals. Local law enforcement coordinating response. Enhanced security screening recommended for affected entry points.',
-        timeSent: new Date(Date.now() - 12 * 60 * 1000).toISOString(),
-        sentBy: 'intel.fusion@hq.dhs.gov',
-        location: 'Route 120 / Paterson Plank Road - East Rutherford, NJ'
+        description: 'Credible intelligence indicates that shipping traffic into the Port of Seattle contains a Chinese vessel barge suspected of carrying unmanned aircraft systems (UAS). Source assessment is rated high confidence. Recommend immediate coordination with port authority and CBP for inspection and interdiction posture.',
+        timeSent: new Date(Date.now() - 1 * 60 * 1000).toISOString(),
+        sentBy: 'grist.mill@intel.dhs.gov',
+        location: 'Port of Seattle, WA'
       },
       {
         id: 'al1',
@@ -963,17 +950,17 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
       {viewMode === 'active' && (
         <div className="space-y-4">
         
-        {/* Activation Request: Incident Alpha */}
+        {/* Intelligence Alert: Suspected UAS Cargo – Port of Seattle */}
         <div
           className="border border-border rounded-lg overflow-hidden"
           style={{ background: 'linear-gradient(90deg, rgba(104, 118, 238, 0.08) 0%, rgba(0, 0, 0, 0) 100%), linear-gradient(90deg, rgb(20, 23, 26) 0%, rgb(20, 23, 26) 100%)' }}
         >
-          <div className={`p-3 ${expandedAlerts.has('activation-incident-alpha') ? 'border-b border-border' : ''}`}>
+          <div className={`p-3 ${expandedAlerts.has('uas-seattle-intel') ? 'border-b border-border' : ''}`}>
             <div className="flex items-start justify-between">
               <div
                 className="flex items-start gap-2 flex-1 cursor-pointer"
                 onClick={() => {
-                  const id = 'activation-incident-alpha';
+                  const id = 'uas-seattle-intel';
                   setExpandedAlerts(prev => {
                     const next = new Set(prev);
                     if (next.has(id)) next.delete(id); else next.add(id);
@@ -981,14 +968,14 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
                   });
                 }}
               >
-                {expandedAlerts.has('activation-incident-alpha') ? (
+                {expandedAlerts.has('uas-seattle-intel') ? (
                   <ChevronDown className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
                 ) : (
                   <ChevronRight className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
                 )}
                 <div className="flex-1">
                   <div className="flex items-center gap-2">
-                    <span className="caption text-white">Activation Request: Incident Alpha</span>
+                    <span className="caption text-white">Intelligence Alert: Suspected UAS Cargo – Port of Seattle</span>
                     <span 
                       className="caption px-2 py-0.5 rounded text-xs"
                       style={{ 
@@ -1002,139 +989,22 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
                   </div>
                   <div className="space-y-2 mt-1">
                     <div className="flex items-center gap-3">
-                      <span className="caption text-white">From: CAPT Rachel Torres (r.torres@sector-ny.uscg.mil)</span>
-                      <span className="caption text-white">{formatMilitaryTimeUTC(new Date(Date.now() - 5 * 60 * 1000).toISOString())}</span>
+                      <span className="caption text-white">Source: Grist Mill</span>
+                      <span className="caption text-white">{formatMilitaryTimeUTC(new Date(Date.now() - 2 * 60 * 1000).toISOString())}</span>
                     </div>
                   </div>
-                </div>
-              </div>
-            </div>
-          </div>
-          {expandedAlerts.has('activation-incident-alpha') && (
-            <div className="p-4 space-y-4 bg-card/50">
-              <div>
-                <label className="text-white mb-1 block">Incident Categories</label>
-                <p className="caption text-white">Security Threat, Maritime Incident</p>
-              </div>
-              <div>
-                <label className="text-white mb-1 block">Initial Situation Report</label>
-                <p className="caption text-white">Unidentified vessel detected approaching restricted maritime zone near Sector New York AOR. Vessel is non-responsive to radio hails on VHF Channel 16. Coast Guard Cutter Vessel 001 has been diverted to intercept. Strike Team Alpha placed on standby for potential boarding operations. All units maintain heightened readiness posture until situation is resolved.</p>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <label className="text-white block">Incident Location</label>
-                    <button
-                      onClick={() => {
-                        const mapEl = document.querySelector('arcgis-embedded-map') as any;
-                        if (mapEl?.view) {
-                          mapEl.view.goTo({ center: [-74.0445, 40.6432], zoom: 14 }, { duration: 1500 });
-                        }
-                      }}
-                      className="p-0.5 hover:bg-muted/30 rounded transition-colors shrink-0"
-                      title="Jump to location on map"
-                    >
-                      <Map className="w-3 h-3 text-white" />
-                    </button>
-                  </div>
-                  <p className="caption text-white">Upper New York Bay, Grid NY-17 (40.6432° N, 74.0445° W)</p>
-                </div>
-                <div>
-                  <label className="text-white mb-1 block">AORs</label>
-                  <p className="caption text-white">Sector New York, Sector Long Island Sound</p>
-                </div>
-                <div className="col-span-2">
-                  <label className="text-white mb-1 block">Responsible Unit</label>
-                  <p className="caption text-white">Cutter Vessel 001, Strike Team Alpha, Division Bravo</p>
-                </div>
-              </div>
-              <div className="pt-2">
-                <p className="caption text-white font-medium">Your Position: Logistics Section Chief</p>
-              </div>
-              <div className="space-y-1.5">
-                <label className="text-white mb-1 block">Notes for CAPT Rachel Torres (r.torres@sector-ny.uscg.mil)</label>
-                <textarea
-                  className="w-full min-h-[80px] bg-input-background border border-border rounded-md px-3 py-2 text-sm text-white resize-none focus:outline-none focus:ring-1 focus:ring-accent"
-                  placeholder="Enter notes..."
-                />
-              </div>
-              <div className="flex gap-3 pt-1">
-                <button
-                  onClick={() => setActivationConfirmType('accept')}
-                  className="bg-[#01669f] hover:bg-[#01669f]/90 text-white caption px-4 py-1.5 rounded-[4px] transition-colors"
-                >
-                  Accept Activation
-                </button>
-                <button
-                  onClick={() => setActivationConfirmType('decline')}
-                  className="bg-transparent border border-[#6e757c] text-white caption px-4 py-1.5 rounded-[4px] hover:bg-[#222529] transition-colors"
-                >
-                  Decline Activation
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Civil Disturbance Alert - Grist Mill Social Media */}
-        <div
-          className="border border-border rounded-lg overflow-hidden"
-          style={{ background: 'linear-gradient(90deg, rgba(104, 118, 238, 0.08) 0%, rgba(0, 0, 0, 0) 100%), linear-gradient(90deg, rgb(20, 23, 26) 0%, rgb(20, 23, 26) 100%)' }}
-        >
-          <div className={`p-3 ${expandedAlerts.has('civil-disturbance-grist') ? 'border-b border-border' : ''}`}>
-            <div className="flex items-start justify-between">
-              <div
-                className="flex items-start gap-2 flex-1 cursor-pointer"
-                onClick={() => {
-                  const id = 'civil-disturbance-grist';
-                  setExpandedAlerts(prev => {
-                    const next = new Set(prev);
-                    if (next.has(id)) next.delete(id); else next.add(id);
-                    return next;
-                  });
-                }}
-              >
-                {expandedAlerts.has('civil-disturbance-grist') ? (
-                  <ChevronDown className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
-                ) : (
-                  <ChevronRight className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
-                )}
-                <div className="flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="caption text-white">Civil Disturbance Emerging Near MetLife Stadium</span>
-                    <span 
-                      className="caption px-2 py-0.5 rounded text-xs"
-                      style={{ 
-                        backgroundColor: `${getSeverityColor('Critical')}20`,
-                        color: getSeverityColor('Critical'),
-                        border: `1px solid ${getSeverityColor('Critical')}60`
-                      }}
-                    >
-                      Critical
-                    </span>
-                  </div>
-                  {!expandedAlerts.has('civil-disturbance-grist') && (
-                    <div className="space-y-2 mt-1">
-                      <div className="flex items-center gap-3">
-                        <span className="caption text-white">Grist Mill via social media</span>
-                        <span className="caption text-white">{formatMilitaryTimeUTC(new Date(Date.now() - 20 * 60 * 1000).toISOString())}</span>
-                      </div>
-                    </div>
-                  )}
                 </div>
               </div>
               <div className="flex items-center gap-1">
                 <button
                   onClick={(e) => {
                     e.stopPropagation();
-                    // Zoom to MetLife Stadium area and show marker
                     if (onZoomToLocation) {
-                      const coords = getAlertCoordinates('civil-disturbance-grist');
-                      onZoomToLocation(coords.center, coords.scale);
+                      onZoomToLocation('-122.3321,47.6062', '144447.638572');
                     }
-                    // Show red marker at MetLife Stadium
-                    if (onShowMapMarker) {
-                      onShowMapMarker('civil-disturbance-metlife', 40.8128, -74.0742, 'rgba(220, 38, 38, 0.8)');
+                    const mapEl = document.querySelector('arcgis-embedded-map') as any;
+                    if (mapEl?.view) {
+                      mapEl.view.goTo({ center: [-122.3321, 47.6062], zoom: 12 }, { duration: 1500 });
                     }
                   }}
                   className="p-1 hover:bg-muted/30 rounded transition-colors"
@@ -1145,42 +1015,57 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
               </div>
             </div>
           </div>
-
-          {expandedAlerts.has('civil-disturbance-grist') && (
+          {expandedAlerts.has('uas-seattle-intel') && (
             <div className="p-4 space-y-4 bg-card/50">
               <div>
-                <label className="text-white mb-1 block">Civil Disturbance Alert</label>
-                <p className="caption text-white">
-                  Social media intelligence indicates emerging civil disturbance near MetLife Stadium main entrance on Route 120 / Paterson Plank Road. Crowd size estimated at 200-300 individuals based on multiple geotagged posts. Social media users describe opposition to the Iranian soccer team playing in a match today at 14:00 EST.
-                </p>
+                <label className="text-white mb-1 block">Intelligence Summary</label>
+                <p className="caption text-white">Credible intelligence indicates that shipping traffic into the Port of Seattle contains a Chinese vessel barge suspected of carrying unmanned aircraft systems (UAS). Source assessment is rated high confidence. Recommend immediate coordination with port authority and CBP for inspection and interdiction posture.</p>
               </div>
-
-              <div>
-                <label className="text-white mb-1 block">Data Source</label>
-                <p className="caption text-white">Grist Mill via social media</p>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-white mb-1 block">Location</label>
+                  <p className="caption text-white">Port of Seattle, WA</p>
+                </div>
+                <div>
+                  <label className="text-white mb-1 block">Data Source</label>
+                  <p className="caption text-white">Grist Mill</p>
+                </div>
+                <div>
+                  <label className="text-white mb-1 block">Threat Category</label>
+                  <p className="caption text-white">UAS / Counter-UAS, Maritime Security</p>
+                </div>
+                <div>
+                  <label className="text-white mb-1 block">Confidence Level</label>
+                  <p className="caption text-white">High</p>
+                </div>
               </div>
-
-              <div>
-                <label className="text-white mb-1 block">Location</label>
-                <p className="caption text-white">Vicinity of Metlife Stadium</p>
-              </div>
-
               <div>
                 <label className="text-white mb-1 block">Recommended Actions</label>
-                <Button
-                  onClick={() => {
-                    setCreateIncidentModalOpen(true);
-                  }}
-                  className="bg-primary hover:bg-primary/90 text-white px-3 h-auto text-xs"
-                  style={{ paddingTop: '4px', paddingBottom: '4px' }}
-                >
-                  Create Incident & Activate IMT
-                </Button>
+                <div className="space-y-3 mt-2">
+                  <div className="rounded-md p-3" style={{ backgroundColor: 'rgba(139, 92, 246, 0.08)' }}>
+                    <p className="caption text-white">Notify incident commanders to increase threat posture across all active World Cup venues in response to credible UAS intelligence.</p>
+                    <button
+                      onClick={() => {}}
+                      className="bg-[#01669f] h-[22.75px] rounded-[4px] hover:bg-[#01669f]/90 transition-colors flex items-center justify-center px-3 mt-2"
+                    >
+                      <p className="caption text-nowrap text-white">Draft Notification</p>
+                    </button>
+                  </div>
+                  <div className="rounded-md p-3" style={{ backgroundColor: 'rgba(139, 92, 246, 0.08)' }}>
+                    <p className="caption text-white">Assign Unit 001 to Patrol Area 1 in AOR DHS HQ to establish maritime interdiction posture.</p>
+                    <button
+                      onClick={() => {}}
+                      className="bg-[#01669f] h-[22.75px] rounded-[4px] hover:bg-[#01669f]/90 transition-colors flex items-center justify-center px-3 mt-2"
+                    >
+                      <p className="caption text-nowrap text-white">Draft Action</p>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
           )}
         </div>
-        
+
         {/* Action Assignment Notification */}
         {!actionCompletionSubmitted && <div
           className="border border-border rounded-lg overflow-hidden"

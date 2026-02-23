@@ -48,8 +48,8 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   const [isSheetOpen, setIsSheetOpen] = useState(false);
   const [editingSourceId, setEditingSourceId] = useState<string | null>(null);
   const [filterMode, setFilterMode] = useState<'region' | 'incident'>('region');
-  const [selectedRegion, setSelectedRegion] = useState<string>('sector-new-york');
-  const [selectedIncident, setSelectedIncident] = useState<string>('platform-shutdown-alpha');
+  const [selectedRegions, setSelectedRegions] = useState<string[]>(['dhs-hq']);
+  const [selectedIncidents, setSelectedIncidents] = useState<string[]>(['platform-shutdown-alpha']);
   const [regionPopoverOpen, setRegionPopoverOpen] = useState(false);
   const [incidentPopoverOpen, setIncidentPopoverOpen] = useState(false);
   const [sitrepContent, setSitrepContent] = useState<string>(data.sitrep || '');
@@ -61,13 +61,13 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   const [reviewQueueTab, setReviewQueueTab] = useState<number>(1);
   const [reviewEditMode, setReviewEditMode] = useState(false);
   const [reviewEditContents, setReviewEditContents] = useState<Record<number, string>>({
-    1: 'Reporting Unit: Sector Operations Center. Primary POC CAPT Rodriguez. Incident command structure activated.',
-    2: 'Executive Summary: Hurricane Delta forming 400nm SE of Louisiana coast. Current track forecast landfall in 72-96 hours. Port Condition YANKEE set as precautionary measure.',
-    9: 'Risk to Mission: Moderate. Monitoring storm development closely. Prepared to escalate response posture as needed.',
-    10: 'Outstanding RFI/RFR: Weather forecasting updates requested every 6 hours. Resource availability confirmation from neighboring sectors.',
-    11: 'Previous 14-day Critical Incident Reporting: Initial hurricane formation detected. Preparedness protocols initiated.',
-    12: 'General Comments: Joint coordination calls established with State EOC and FEMA Region 6. All units briefed on storm track.',
-    13: 'Imagery: Initial storm formation satellite imagery. Projected track cone maps distributed.'
+    1: 'Reporting Unit: DHS HQ Command Center. Primary POC: Deputy Director of Operations, J. Harmon. All three FIFA World Cup sector commands reporting. Incident command structure fully activated across Seattle, San Francisco, and Miami sectors.',
+    2: 'Executive Summary: Three confirmed UAS incursions neutralized by DHS Counter-UAS assets across FIFA World Cup venue sectors within a 4-hour window on June 28, 2026. UAS #1 intercepted at 0847 PDT over Lumen Field (Seattle Sector). UAS #2 neutralized at 0923 PDT in Levi\'s Stadium airspace (San Francisco Sector). UAS #3 engaged and downed at 1214 EDT near Hard Rock Stadium (Miami Sector). All three UAS were of Chinese manufacture, consistent with earlier Grist Mill intelligence indicating suspected UAS cargo aboard a vessel barge bound for Port of Seattle. No casualties or structural damage reported. Debris recovery and forensic analysis underway at all three sites. Coordinated investigation with FBI, CISA, and CBP ongoing. Threat posture elevated to HIGH across all World Cup venues nationwide.',
+    9: 'Risk to Mission: HIGH. The coordinated nature of the UAS incursions across three geographically dispersed World Cup venues indicates a planned, multi-vector threat. Additional UAS assets may remain undetected. Counter-UAS detection and interdiction posture elevated at all 16 FIFA World Cup host venues. Risk of follow-on attacks assessed as moderate-to-high for the next 48 hours.',
+    10: 'Outstanding RFI/RFR: (1) FBI Cyber Division forensic analysis of recovered UAS flight controllers — ETA 12 hours. (2) CBP maritime inspection report on Chinese vessel barge at Port of Seattle — ETA 6 hours. (3) CISA assessment of potential cyber-enabled UAS command links — ETA 18 hours. (4) Request for additional Counter-UAS mobile units from DoD Northern Command for remaining World Cup venues.',
+    11: 'Previous 14-day Critical Incident Reporting: June 27, 2026 — Grist Mill intelligence report flagged credible UAS threat via Chinese vessel barge inbound to Port of Seattle. June 28, 2026 0847 PDT — First UAS intercept at Lumen Field, Seattle. June 28, 2026 0923 PDT — Second UAS intercept at Levi\'s Stadium, San Francisco. June 28, 2026 1214 EDT — Third UAS intercept at Hard Rock Stadium, Miami. All incidents linked to same threat actor profile per preliminary FBI assessment.',
+    12: 'General Comments: Multi-agency coordination operating at highest readiness level. DHS Secretary briefed at 1300 EDT. NSC Principals Committee convening at 1500 EDT. FAA has expanded Temporary Flight Restrictions (TFR) to 30nm radius around all active World Cup venues. FIFA security liaison notified and coordinating enhanced venue access protocols. Public messaging strategy under development by DHS Office of Public Affairs.',
+    13: 'Imagery: UAS debris field photography from all three intercept sites catalogued and transmitted to FBI Laboratory Division. Satellite imagery of Port of Seattle vessel barge captured by NRO at 0630 PDT. Counter-UAS radar track logs preserved for all three engagements. Lumen Field security camera footage of UAS #1 approach vector archived.'
   });
   
   // Historical SITREPs state
@@ -75,53 +75,53 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
     {
       id: 'hist-1',
       sections: {
-        1: 'Reporting Unit: Sector Operations Center. Primary POC CAPT Anderson. Full operational staffing maintained throughout hurricane response.',
-        2: 'Executive Summary: Hurricane Delta downgraded to Category 2, moving NNE at 18 knots. All vessels accounted for in designated safe harbors. Port Condition ZULU remains in effect for Gulf Coast ports.',
-        9: 'Risk to Mission: Low. Storm track moving away from operational area. Weather conditions improving steadily.',
-        10: 'Outstanding RFI/RFR: Awaiting damage assessment reports from outlying stations. Expected completion within 24 hours.',
-        11: 'Previous 14-day Critical Incident Reporting: Hurricane Delta response operations ongoing. Minor infrastructure damage documented.',
-        12: 'General Comments: Excellent coordination across all units. Transition to recovery operations commencing at 1200L tomorrow.',
-        13: 'Imagery: Aerial reconnaissance imagery of Station Galveston pier damage attached. Documentation of safe harbor positions included.'
+        1: 'Reporting Unit: DHS HQ Command Center. Primary POC: Deputy Director of Operations, J. Harmon. Seattle and San Francisco sector commands reporting. Miami sector standing by.',
+        2: 'Executive Summary: Two UAS incursions neutralized. UAS #1 intercepted at 0847 PDT over Lumen Field (Seattle). UAS #2 neutralized at 0923 PDT at Levi\'s Stadium (San Francisco). Both Chinese-manufactured quadcopters consistent with Grist Mill intelligence. Counter-UAS teams performed RF disruption and forced landings. Debris secured by FBI evidence response teams. Miami sector on elevated alert pending potential third incursion. All World Cup venues placed at threat posture HIGH.',
+        9: 'Risk to Mission: HIGH. Two confirmed UAS engagements in rapid succession suggest coordinated attack. Third venue (Miami) assessed at high risk. Counter-UAS assets repositioned to maximum coverage.',
+        10: 'Outstanding RFI/RFR: (1) FBI forensic analysis of recovered UAS #1 and #2 flight controllers — in progress. (2) CBP vessel inspection at Port of Seattle — boarding team deployed. (3) Request for DoD Counter-UAS augmentation at Miami Hard Rock Stadium.',
+        11: 'Previous 14-day Critical Incident Reporting: June 27 — Grist Mill intelligence on Chinese vessel barge with suspected UAS cargo. June 28 0847 PDT — UAS #1 intercept, Seattle. June 28 0923 PDT — UAS #2 intercept, San Francisco.',
+        12: 'General Comments: DHS Secretary briefed at 1030 EDT. Interagency coordination call completed with FBI, CISA, CBP, and FAA. TFR expanded at all active World Cup venues. Awaiting potential third UAS activity at Miami venue.',
+        13: 'Imagery: UAS #1 and #2 debris photography transmitted to FBI Lab. Lumen Field security camera footage of UAS #1 approach archived. Radar track logs from both engagements preserved.'
       },
-      approvedDate: '12/18/2025 09:15',
-      approvedBy: 'CAPT Anderson',
-      operationalPeriod: 'OP-3',
-      authoredDate: '12/18/2025 08:30',
-      authoredBy: 'LCDR Sarah Mitchell'
+      approvedDate: '06/28/2026 11:00',
+      approvedBy: 'Deputy Director J. Harmon',
+      operationalPeriod: 'OP-2',
+      authoredDate: '06/28/2026 10:15',
+      authoredBy: 'Watch Commander K. Reeves'
     },
     {
       id: 'hist-2',
       sections: {
-        1: 'Reporting Unit: Sector Operations Center. Primary POC CAPT Anderson. Emergency operations center fully activated.',
-        2: 'Executive Summary: Hurricane Delta intensified to Category 3, sustained winds 115 knots. Port Condition ZULU set for all Gulf Coast ports. All commercial traffic suspended.',
-        9: 'Risk to Mission: High. Direct impact expected within 48 hours. All response assets staged and ready.',
-        10: 'Outstanding RFI/RFR: Requesting additional SAR helicopter support from District. Fuel resupply coordination pending.',
-        11: 'Previous 14-day Critical Incident Reporting: Hurricane Delta track updates. Evacuation operations in progress.',
-        12: 'General Comments: All units operating under HURCON 2 protocols. Coordination with State EOC and FEMA ongoing.',
-        13: 'Imagery: Satellite tracking imagery of Hurricane Delta. Vessel positioning maps included.'
+        1: 'Reporting Unit: DHS HQ Command Center. Primary POC: Deputy Director of Operations, J. Harmon. Seattle sector command reporting initial UAS engagement.',
+        2: 'Executive Summary: Single UAS incursion detected and neutralized at 0847 PDT over Lumen Field, Seattle. Counter-UAS radar identified inbound target at 0844 PDT at 1,200ft AGL approaching from the northwest. RF disruption system engaged at 0846 PDT, forcing controlled descent. UAS identified as Chinese-manufactured DJI Matrice 300 variant with modified payload bay. No hazardous materials detected in preliminary field assessment. FBI evidence response team secured debris. Incident is consistent with Grist Mill intelligence received June 27 regarding suspected UAS cargo on Chinese vessel barge at Port of Seattle.',
+        9: 'Risk to Mission: ELEVATED. Single UAS engagement may indicate broader coordinated threat. All World Cup venue sectors directed to increase Counter-UAS surveillance posture. Assessing whether additional UAS assets are pre-positioned near other venues.',
+        10: 'Outstanding RFI/RFR: (1) Grist Mill follow-up assessment on vessel barge cargo manifest — requested. (2) CBP Port of Seattle inspection status — pending. (3) Counter-UAS coverage assessment for San Francisco and Miami venues — in progress.',
+        11: 'Previous 14-day Critical Incident Reporting: June 27, 2026 — Grist Mill intelligence report flagged credible UAS threat via Chinese vessel barge inbound to Port of Seattle. Threat posture increased. June 28, 2026 0847 PDT — First confirmed UAS intercept at Lumen Field.',
+        12: 'General Comments: Initial notification sent to all 16 World Cup venue security directors. Interagency coordination initiated with FBI JTTF, CISA, and CBP. FAA confirmed existing TFR enforcement. Awaiting DHS Secretary briefing at 1030 EDT.',
+        13: 'Imagery: Lumen Field Counter-UAS radar track log attached. Preliminary debris field photography from Seattle FBI ERT transmitted. No aerial imagery requested at this time.'
       },
-      approvedDate: '12/17/2025 16:30',
-      approvedBy: 'CAPT Anderson',
-      operationalPeriod: 'OP-2',
-      authoredDate: '12/17/2025 15:45',
-      authoredBy: 'LCDR Sarah Mitchell'
+      approvedDate: '06/28/2026 09:30',
+      approvedBy: 'Deputy Director J. Harmon',
+      operationalPeriod: 'OP-1',
+      authoredDate: '06/28/2026 09:00',
+      authoredBy: 'Watch Commander K. Reeves'
     },
     {
       id: 'hist-3',
       sections: {
-        1: 'Reporting Unit: Sector Operations Center. Primary POC CAPT Rodriguez. Incident command structure activated.',
-        2: 'Executive Summary: Hurricane Delta forming 400nm SE of Louisiana coast. Current track forecast landfall in 72-96 hours. Port Condition YANKEE set as precautionary measure.',
-        9: 'Risk to Mission: Moderate. Monitoring storm development closely. Prepared to escalate response posture as needed.',
-        10: 'Outstanding RFI/RFR: Weather forecasting updates requested every 6 hours. Resource availability confirmation from neighboring sectors.',
-        11: 'Previous 14-day Critical Incident Reporting: Initial hurricane formation detected. Preparedness protocols initiated.',
-        12: 'General Comments: Joint coordination calls established with State EOC and FEMA Region 6. All units briefed on storm track.',
-        13: 'Imagery: Initial storm formation satellite imagery. Projected track cone maps distributed.'
+        1: 'Reporting Unit: DHS HQ Command Center. Primary POC: Deputy Director of Operations, J. Harmon. All FIFA World Cup sector commands reporting normal operations.',
+        2: 'Executive Summary: Pre-event security posture established across all FIFA World Cup venues. Grist Mill intelligence received at 2145 EDT on June 27 indicates credible threat of UAS cargo aboard Chinese vessel barge inbound to Port of Seattle. CBP and Coast Guard coordinating vessel inspection. Counter-UAS systems verified operational at all 16 host venues. Threat posture elevated from NORMAL to ELEVATED for Seattle, San Francisco, and Miami sectors pending further assessment.',
+        9: 'Risk to Mission: ELEVATED. Credible intelligence on potential UAS threat requires heightened vigilance. Counter-UAS readiness confirmed at all venues. Maritime interdiction posture established at Port of Seattle.',
+        10: 'Outstanding RFI/RFR: (1) Grist Mill source reliability assessment — requested from I&A. (2) CBP vessel tracking data for Chinese barge — ETA 4 hours. (3) Counter-UAS system status confirmation from all 16 venues — 14 of 16 confirmed, 2 pending.',
+        11: 'Previous 14-day Critical Incident Reporting: June 27, 2026 2145 EDT — Grist Mill credible intelligence report received regarding UAS threat to World Cup venues. Immediate dissemination to all sector commands.',
+        12: 'General Comments: Standard pre-event coordination completed with FBI, Secret Service, CISA, and local law enforcement at all venues. Enhanced intelligence sharing protocols activated. Next scheduled briefing at 0600 EDT June 28.',
+        13: 'Imagery: No operational imagery at this time. Satellite tasking requested for Port of Seattle vessel barge identification.'
       },
-      approvedDate: '12/16/2025 14:00',
-      approvedBy: 'CAPT Rodriguez',
-      operationalPeriod: 'OP-1',
-      authoredDate: '12/16/2025 13:15',
-      authoredBy: 'LT Jackson Chen'
+      approvedDate: '06/27/2026 23:45',
+      approvedBy: 'Deputy Director J. Harmon',
+      operationalPeriod: 'Pre-Event',
+      authoredDate: '06/27/2026 22:30',
+      authoredBy: 'Night Watch Supervisor M. Torres'
     }
   ]);
   
@@ -129,8 +129,8 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   const [draftSitreps] = useState([
     {
       id: 'draft-1',
-      content: 'Current situation: Sector Honolulu monitoring Tropical Storm Olivia, currently 850nm ENE of Oahu moving WSW at 12 knots. Maximum sustained winds 50 knots, central pressure 995mb.\n\nOperational Status: Port Condition YANKEE set for all Hawaiian ports effective 1400L. All recreational vessels ordered to seek safe harbor. Commercial shipping continues with restrictions.\n\nResources: USCG Cutter WALNUT pre-positioned at Sand Island. MH-65 helicopter on standby at Air Station Barbers Point. Search and rescue assets staged.',
-      submittedDate: '12/19/2025 14:30',
+      content: 'Current situation: Three confirmed UAS incursions neutralized across FIFA World Cup venues in Seattle (0847 PDT), San Francisco (0923 PDT), and Miami (1214 EDT) on June 28, 2026. All three UAS were Chinese-manufactured with modified payload bays. Debris recovery and FBI forensic analysis underway at all sites.\n\nOperational Status: Threat posture elevated to HIGH at all 16 World Cup host venues. FAA TFR expanded to 30nm radius. Counter-UAS mobile units repositioned for maximum coverage. CBP boarding team inspecting Chinese vessel barge at Port of Seattle.\n\nResources: DoD Northern Command augmenting Counter-UAS capabilities at remaining venues. FBI Evidence Response Teams deployed to all three intercept sites. CISA cyber analysis team assessing potential remote command links. NSC Principals Committee convening at 1500 EDT.',
+      submittedDate: '06/28/2026 13:45',
       status: 'Pending Review'
     }
   ]);
@@ -179,6 +179,11 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   const [activeDraftTab, setActiveDraftTab] = useState<number>(1);
   const [childIncident1SitrepTab, setChildIncident1SitrepTab] = useState<number>(1);
   const [childIncident2SitrepTab, setChildIncident2SitrepTab] = useState<number>(1);
+  const [wcIncidentTabs, setWcIncidentTabs] = useState<Record<string, number>>({
+    'seattle-wc': 1,
+    'sf-wc': 1,
+    'miami-wc': 1
+  });
   const [sitrepPopoutOpen, setSitrepPopoutOpen] = useState(false);
   const [sitrepPopoutTab, setSitrepPopoutTab] = useState<number>(1);
   const [sitrepPopoutSection, setSitrepPopoutSection] = useState<number>(1);
@@ -250,6 +255,7 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
 
   // Region options
   const regions = [
+    { id: 'dhs-hq', name: 'DHS HQ' },
     { id: 'gulf-coast', name: 'Gulf Coast Region' },
     { id: 'southeast', name: 'Southeast Region' },
     { id: 'northeast', name: 'Northeast Region' },
@@ -282,18 +288,22 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   ];
 
   // Function to generate data based on region and incident
-  const generateDataForSelection = (region: string, incident: string, mode: 'region' | 'incident' = 'region'): DataSourceItem[] => {
+  const generateDataForSelection = (regionArr: string[], incidentArr: string[], mode: 'region' | 'incident' = 'region'): DataSourceItem[] => {
     const baseTime = new Date();
     const randomMinutes = () => Math.floor(Math.random() * 15);
     
     const regionCoverage =
-      region === ALL_AORS_ID
+      regionArr.includes(ALL_AORS_ID) || regionArr.length === 0
         ? 'All AORs'
-        : regions.find(r => r.id === region)?.name || 'Unknown Region';
+        : regionArr.length === 1
+          ? regions.find(r => r.id === regionArr[0])?.name || 'Unknown Region'
+          : `${regionArr.length} AORs`;
     const incidentName =
-      incident === ALL_INCIDENTS_ID
+      incidentArr.includes(ALL_INCIDENTS_ID) || incidentArr.length === 0
         ? 'All Incidents'
-        : incidents.find(i => i.id === incident)?.name || 'Unknown Incident';
+        : incidentArr.length === 1
+          ? incidents.find(i => i.id === incidentArr[0])?.name || 'Unknown Incident'
+          : `${incidentArr.length} Incidents`;
     
     const items: DataSourceItem[] = [];
     
@@ -308,8 +318,8 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
         }).replace(',', ''),
         updateFrequency: 'Real-time',
         provider: 'Integrated Emergency Management System',
-        description: `Comprehensive list of all active emergency incidents and responses within ${regionCoverage}. Includes incident type, severity, status, responding agencies, affected areas, resource allocation, and operational priorities. Provides regional situational awareness across all concurrent emergency operations.`,
-        dataTypes: ['Incident Type', 'Severity Level', 'Status', 'Location', 'Responding Agencies', 'Resources Deployed'],
+        description: `Comprehensive list of all active emergency incidents and responses within ${regionCoverage}. Includes Category, severity, status, responding agencies, affected areas, resource allocation, and operational priorities. Provides regional situational awareness across all concurrent emergency operations.`,
+        dataTypes: ['Category', 'Severity Level', 'Status', 'Location', 'Responding Agencies', 'Resources Deployed'],
         coverage: regionCoverage,
         reliability: '99.9% uptime',
         dataSources: 'FEMA IPAWS, State EOC, Local Emergency Dispatch, USCG Command Centers, DHS NIMS'
@@ -413,12 +423,12 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   };
 
   const [dataSources, setDataSources] = useState<DataSourceItem[]>(
-    data.dataSources || generateDataForSelection('gulf-coast', 'platform-shutdown-alpha', 'region')
+    data.dataSources || generateDataForSelection(['dhs-hq'], ['platform-shutdown-alpha'], 'region')
   );
 
   // Function to manually update data
   const handleUpdate = () => {
-    const newData = generateDataForSelection(selectedRegion, selectedIncident, filterMode);
+    const newData = generateDataForSelection(selectedRegions, selectedIncidents, filterMode);
     setDataSources(newData);
     persist(newData);
   };
@@ -555,13 +565,17 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
   };
 
   const selectedRegionName =
-    selectedRegion === ALL_AORS_ID
+    selectedRegions.includes(ALL_AORS_ID) || selectedRegions.length === 0
       ? 'All AORs'
-      : regions.find(r => r.id === selectedRegion)?.name || 'Unknown Region';
+      : selectedRegions.length === 1
+        ? regions.find(r => r.id === selectedRegions[0])?.name || 'Unknown Region'
+        : `${selectedRegions.length} selected`;
   const selectedIncidentName =
-    selectedIncident === ALL_INCIDENTS_ID
+    selectedIncidents.includes(ALL_INCIDENTS_ID) || selectedIncidents.length === 0
       ? 'All Incidents'
-      : incidents.find(i => i.id === selectedIncident)?.name || 'Unknown Incident';
+      : selectedIncidents.length === 1
+        ? incidents.find(i => i.id === selectedIncidents[0])?.name || 'Unknown Incident'
+        : `${selectedIncidents.length} selected`;
   const currentRegionName = selectedRegionName;
   const sitrepSections = [
     { id: 1, label: 'Reporting Unit' },
@@ -576,17 +590,17 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
 
   const getLatestSitrepContentByTab = (tabId: number): string => {
     const readinessApprovedContent: Record<string, string> = {
-      maneuver: 'Patrol posture maintained at primary chokepoints. QRF remains on 15-minute standby. Partner unit coordination ongoing with no deviations reported.',
-      intel: 'No new credible threats reported in the last 12 hours. Open-source monitoring stable. Liaison updates pending next intel brief.',
-      logistics: 'Supply status green. Fuel and maintenance logs updated. Civil affairs coordination continuing with local agencies and port authority.',
-      command: 'Command post fully staffed. Communications checks complete across all channels. Incident action plan updates distributed to section leads.',
-      force: 'Force protection posture remains elevated. Access control measures in place. No security violations or perimeter breaches reported.',
-      other: 'No additional readiness concerns reported. Monitoring continues with standard reporting cadence.'
+      maneuver: 'Counter-UAS quick reaction forces deployed at all three engagement sites (Seattle, San Francisco, Miami). Mobile interdiction teams on 5-minute standby at remaining 13 World Cup venues. CBP Air and Marine Operations maintaining continuous airspace surveillance patrols. Coast Guard cutters repositioned to enforce expanded maritime security zones around Port of Seattle.',
+      intel: 'Grist Mill intelligence confirmed — UAS threat materialized as predicted. FBI linking all three UAS to same supply chain via recovered serial numbers. CISA analyzing potential cyber command-and-control infrastructure. I&A issuing updated threat bulletin to all state and local fusion centers. Next intelligence briefing scheduled for 1600 EDT.',
+      logistics: 'Counter-UAS ammunition and replacement RF disruption units being expedited to all venues. Evidence transport chain established between FBI field offices and Laboratory Division. Fuel and sustainment for extended Counter-UAS operations confirmed for 72 hours. Civil affairs coordination with FIFA, local law enforcement, and venue operators ongoing.',
+      command: 'DHS HQ Command Center at full emergency staffing. All three sector command posts fully activated. Unified command established with FBI, CISA, CBP, FAA, and DoD Northern Command. Communications checks complete on all primary and backup channels. NSC Principals Committee briefing at 1500 EDT.',
+      force: 'Force protection posture at MAXIMUM across all World Cup venues. Expanded perimeter security with additional screening checkpoints. Counter-UAS detection radius increased to 10nm at all venues. No unauthorized personnel access incidents reported. Venue evacuation plans reviewed and confirmed with local authorities.',
+      other: 'Public affairs messaging coordinated with White House Communications. Media inquiries being routed through DHS Office of Public Affairs. Congressional notification completed for relevant oversight committees. International coordination with Five Eyes partners on UAS threat intelligence sharing.'
     };
 
     const latestByTab: Record<number, string> = {
-      1: 'Reporting Unit: Sector Operations Center. Primary POC LCDR Sarah Mitchell. Staffing at 92% with full watch rotation coverage.',
-      2: 'Executive Summary: Operational tempo remains steady. Maritime security zones active with high compliance. No significant incidents reported in the last 12 hours.\nCutter Vessel 001 is in preparing to conduct a patrol of Zone Alpha.',
+      1: 'Reporting Unit: DHS HQ Command Center. Primary POC: Deputy Director of Operations, J. Harmon. All three FIFA World Cup sector commands (Seattle, San Francisco, Miami) reporting. Full emergency staffing activated. Incident command structure operational across all sectors.',
+      2: 'Executive Summary: Three confirmed UAS incursions neutralized by DHS Counter-UAS assets across FIFA World Cup venue sectors on June 28, 2026.\n\nUAS #1 — 0847 PDT: Chinese-manufactured quadcopter intercepted over Lumen Field, Seattle. Counter-UAS radar detected inbound target at 1,200ft AGL. RF disruption forced controlled descent. No hazardous payload detected.\n\nUAS #2 — 0923 PDT: Second UAS neutralized in Levi\'s Stadium restricted airspace, San Francisco. Similar profile to UAS #1. Debris recovered by FBI Evidence Response Team.\n\nUAS #3 — 1214 EDT: Third UAS engaged and downed 0.8nm northeast of Hard Rock Stadium, Miami. Modified DJI Matrice 300 variant with expanded payload bay. Debris secured.\n\nAll three UAS linked to Grist Mill intelligence (June 27) regarding Chinese vessel barge at Port of Seattle carrying suspected UAS cargo. Threat posture elevated to HIGH at all 16 FIFA World Cup host venues. FAA TFR expanded to 30nm radius. CBP boarding team inspecting vessel at Port of Seattle. NSC Principals Committee convening at 1500 EDT.',
       8: [
         'Maneuver & Force:',
         readinessApprovedContent.maneuver,
@@ -606,11 +620,11 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
         'Other:',
         readinessApprovedContent.other
       ].join('\n'),
-      9: 'Risk to Mission: Low. No credible threats or disruptions anticipated. Monitoring continues with elevated readiness posture.',
-      10: 'Outstanding RFI/RFR: None at this time. All pending requests resolved in current operational period.',
-      11: 'Previous 14-day Critical Incident Reporting: No critical incidents requiring follow-on reporting. Prior advisories have been closed.',
-      12: 'General Comments: Interagency coordination remains strong. Next brief scheduled for 1800L.',
-      13: 'Imagery: No new imagery submitted. Last update includes routine aerial reconnaissance set dated 02/03/2026.'
+      9: 'Risk to Mission: HIGH. Coordinated UAS incursions across three geographically dispersed World Cup venues confirm a planned, multi-vector threat. Additional UAS assets may remain undetected or pre-positioned near other venues. Counter-UAS detection and interdiction posture at maximum readiness. Risk of follow-on attacks assessed as moderate-to-high for the next 48 hours. Cyber-enabled command links under investigation by CISA.',
+      10: 'Outstanding RFI/RFR:\n(1) FBI Cyber Division forensic analysis of recovered UAS flight controllers from all three sites — ETA 12 hours.\n(2) CBP maritime inspection report on Chinese vessel barge at Port of Seattle — boarding team on scene, ETA 6 hours.\n(3) CISA assessment of potential cyber-enabled UAS command-and-control infrastructure — ETA 18 hours.\n(4) DoD Northern Command Counter-UAS augmentation request for remaining World Cup venues — approval pending.\n(5) NRO satellite imagery tasking for Port of Seattle and surrounding maritime approaches — imagery received, analysis in progress.',
+      11: 'Previous 14-day Critical Incident Reporting:\n• June 27, 2026 2145 EDT — Grist Mill intelligence report: credible UAS threat via Chinese vessel barge inbound to Port of Seattle. Immediate dissemination to all sector commands. Threat posture elevated.\n• June 28, 2026 0847 PDT — UAS #1 intercepted and neutralized over Lumen Field, Seattle Sector. Counter-UAS RF disruption. No casualties.\n• June 28, 2026 0923 PDT — UAS #2 intercepted and neutralized at Levi\'s Stadium, San Francisco Sector. Similar engagement profile. FBI ERT on scene.\n• June 28, 2026 1214 EDT — UAS #3 intercepted and neutralized near Hard Rock Stadium, Miami Sector. Modified payload bay variant. All three UAS linked to same threat actor per preliminary FBI assessment.',
+      12: 'General Comments: DHS Secretary briefed at 1300 EDT. NSC Principals Committee convening at 1500 EDT. FAA has expanded Temporary Flight Restrictions to 30nm radius around all active World Cup venues. FIFA security liaison notified and implementing enhanced venue access controls. Public messaging strategy under development by DHS Office of Public Affairs in coordination with White House Communications. Congressional notification completed. Five Eyes intelligence sharing on UAS threat activated. Next operational briefing scheduled for 1800 EDT. All sector commands directed to maintain maximum readiness posture until further notice.',
+      13: 'Imagery:\n• UAS debris field photography from all three intercept sites catalogued and transmitted to FBI Laboratory Division.\n• NRO satellite imagery of Port of Seattle vessel barge captured at 0630 PDT — analysis confirms vessel matches Grist Mill intelligence description.\n• Counter-UAS radar track logs preserved for all three engagements (Seattle 0844-0847 PDT, San Francisco 0920-0923 PDT, Miami 1211-1214 EDT).\n• Lumen Field security camera footage of UAS #1 approach vector archived and transmitted to FBI.\n• Hard Rock Stadium perimeter camera footage of UAS #3 descent captured and secured.'
     };
 
     return latestByTab[tabId] || '';
@@ -705,16 +719,15 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                         <CommandItem
                           value="All AORs"
                           onSelect={() => {
-                            setSelectedRegion(ALL_AORS_ID);
+                            setSelectedRegions([ALL_AORS_ID]);
                             setFilterMode('region');
-                            const newData = generateDataForSelection(ALL_AORS_ID, selectedIncident, 'region');
+                            const newData = generateDataForSelection([ALL_AORS_ID], selectedIncidents, 'region');
                             setDataSources(newData);
                             persist(newData);
-                            setRegionPopoverOpen(false);
                           }}
                           className="caption text-white cursor-pointer hover:bg-[#14171a] data-[selected=true]:bg-[#14171a]"
                         >
-                          <Check className={`mr-2 h-3 w-3 ${selectedRegion === ALL_AORS_ID ? 'opacity-100' : 'opacity-0'}`} />
+                          <Check className={`mr-2 h-3 w-3 ${selectedRegions.includes(ALL_AORS_ID) ? 'opacity-100' : 'opacity-0'}`} />
                           All AORs
                         </CommandItem>
                         {regions.map((region) => (
@@ -722,16 +735,23 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                             key={region.id}
                             value={region.name}
                             onSelect={() => {
-                              setSelectedRegion(region.id);
+                              const isSelected = selectedRegions.includes(region.id);
+                              let next: string[];
+                              if (isSelected) {
+                                next = selectedRegions.filter(r => r !== region.id);
+                                if (next.length === 0) next = [ALL_AORS_ID];
+                              } else {
+                                next = [...selectedRegions.filter(r => r !== ALL_AORS_ID), region.id];
+                              }
+                              setSelectedRegions(next);
                               setFilterMode('region');
-                              const newData = generateDataForSelection(region.id, selectedIncident, 'region');
+                              const newData = generateDataForSelection(next, selectedIncidents, 'region');
                               setDataSources(newData);
                               persist(newData);
-                              setRegionPopoverOpen(false);
                             }}
                             className="caption text-white cursor-pointer hover:bg-[#14171a] data-[selected=true]:bg-[#14171a]"
                           >
-                            <Check className={`mr-2 h-3 w-3 ${selectedRegion === region.id ? 'opacity-100' : 'opacity-0'}`} />
+                            <Check className={`mr-2 h-3 w-3 ${selectedRegions.includes(region.id) ? 'opacity-100' : 'opacity-0'}`} />
                             {region.name}
                           </CommandItem>
                         ))}
@@ -808,16 +828,15 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                         <CommandItem
                           value="All Incidents"
                           onSelect={() => {
-                            setSelectedIncident(ALL_INCIDENTS_ID);
+                            setSelectedIncidents([ALL_INCIDENTS_ID]);
                             setFilterMode('incident');
-                            const newData = generateDataForSelection(selectedRegion, ALL_INCIDENTS_ID, 'incident');
+                            const newData = generateDataForSelection(selectedRegions, [ALL_INCIDENTS_ID], 'incident');
                             setDataSources(newData);
                             persist(newData);
-                            setIncidentPopoverOpen(false);
                           }}
                           className="caption text-white cursor-pointer hover:bg-[#14171a] data-[selected=true]:bg-[#14171a]"
                         >
-                          <Check className={`mr-2 h-3 w-3 ${selectedIncident === ALL_INCIDENTS_ID ? 'opacity-100' : 'opacity-0'}`} />
+                          <Check className={`mr-2 h-3 w-3 ${selectedIncidents.includes(ALL_INCIDENTS_ID) ? 'opacity-100' : 'opacity-0'}`} />
                           All Incidents
                         </CommandItem>
                         {incidents.map((incident) => (
@@ -825,16 +844,23 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                             key={incident.id}
                             value={incident.name}
                             onSelect={() => {
-                              setSelectedIncident(incident.id);
+                              const isSelected = selectedIncidents.includes(incident.id);
+                              let next: string[];
+                              if (isSelected) {
+                                next = selectedIncidents.filter(i => i !== incident.id);
+                                if (next.length === 0) next = [ALL_INCIDENTS_ID];
+                              } else {
+                                next = [...selectedIncidents.filter(i => i !== ALL_INCIDENTS_ID), incident.id];
+                              }
+                              setSelectedIncidents(next);
                               setFilterMode('incident');
-                              const newData = generateDataForSelection(selectedRegion, incident.id, 'incident');
+                              const newData = generateDataForSelection(selectedRegions, next, 'incident');
                               setDataSources(newData);
                               persist(newData);
-                              setIncidentPopoverOpen(false);
                             }}
                             className="caption text-white cursor-pointer hover:bg-[#14171a] data-[selected=true]:bg-[#14171a]"
                           >
-                            <Check className={`mr-2 h-3 w-3 ${selectedIncident === incident.id ? 'opacity-100' : 'opacity-0'}`} />
+                            <Check className={`mr-2 h-3 w-3 ${selectedIncidents.includes(incident.id) ? 'opacity-100' : 'opacity-0'}`} />
                             {incident.name}
                           </CommandItem>
                         ))}
@@ -961,7 +987,7 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Label className="text-white text-sm font-semibold">
-                        SITREP for {filterMode === 'region' ? selectedRegionName : selectedIncidentName}
+                        SITREP for DHS HQ
                       </Label>
                       <button
                         onClick={(e) => {
@@ -1013,7 +1039,7 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                       Last updated {sitrepLastUpdated} by {sitrepLastUpdatedBy}
                     </span>
                   )}
-                  {filterMode === 'region' && selectedRegion === 'west-coast' && (
+                  {filterMode === 'region' && selectedRegions.includes('west-coast') && (
                     <div className="space-y-1 mt-2">
                       <p className="caption text-white/70 text-xs">
                         Written by: CAPT Jennifer Morrison at 08:45 UTC 19 DEC 2025
@@ -1039,7 +1065,7 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                         onClick={saveSitrep}
                         className="bg-primary hover:bg-primary/90 px-6 py-0.5 h-auto text-sm"
                       >
-                        {filterMode === 'region' && selectedRegion === 'sector-new-york' 
+                        {filterMode === 'region' && selectedRegions.includes('sector-new-york') 
                           ? 'Submit to East District' 
                           : 'Save'}
                       </Button>
@@ -1066,12 +1092,12 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                         ].map((item) => {
                           const isOpen = !!readinessExpanded[item.key];
                           const approvedContent: Record<string, string> = {
-                            maneuver: 'Patrol posture maintained at primary chokepoints. QRF remains on 15‑minute standby. Partner unit coordination ongoing with no deviations reported.',
-                            intel: 'No new credible threats reported in the last 12 hours. Open‑source monitoring stable. Liaison updates pending next intel brief.',
-                            logistics: 'Supply status green. Fuel and maintenance logs updated. Civil affairs coordination continuing with local agencies and port authority.',
-                            command: 'Command post fully staffed. Communications checks complete across all channels. Incident action plan updates distributed to section leads.',
-                            force: 'Force protection posture remains elevated. Access control measures in place. No security violations or perimeter breaches reported.',
-                            other: 'No additional readiness concerns reported. Monitoring continues with standard reporting cadence.'
+                            maneuver: 'Counter-UAS quick reaction forces deployed at all three engagement sites (Seattle, San Francisco, Miami). Mobile interdiction teams on 5-minute standby at remaining 13 World Cup venues. CBP Air and Marine Operations maintaining continuous airspace surveillance patrols. Coast Guard cutters repositioned to enforce expanded maritime security zones around Port of Seattle.',
+                            intel: 'Grist Mill intelligence confirmed — UAS threat materialized as predicted. FBI linking all three UAS to same supply chain via recovered serial numbers. CISA analyzing potential cyber command-and-control infrastructure. I&A issuing updated threat bulletin to all state and local fusion centers. Next intelligence briefing scheduled for 1600 EDT.',
+                            logistics: 'Counter-UAS ammunition and replacement RF disruption units being expedited to all venues. Evidence transport chain established between FBI field offices and Laboratory Division. Fuel and sustainment for extended Counter-UAS operations confirmed for 72 hours. Civil affairs coordination with FIFA, local law enforcement, and venue operators ongoing.',
+                            command: 'DHS HQ Command Center at full emergency staffing. All three sector command posts fully activated. Unified command established with FBI, CISA, CBP, FAA, and DoD Northern Command. Communications checks complete on all primary and backup channels. NSC Principals Committee briefing at 1500 EDT.',
+                            force: 'Force protection posture at MAXIMUM across all World Cup venues. Expanded perimeter security with additional screening checkpoints. Counter-UAS detection radius increased to 10nm at all venues. No unauthorized personnel access incidents reported. Venue evacuation plans reviewed and confirmed with local authorities.',
+                            other: 'Public affairs messaging coordinated with White House Communications. Media inquiries being routed through DHS Office of Public Affairs. Congressional notification completed for relevant oversight committees. International coordination with Five Eyes partners on UAS threat intelligence sharing.'
                           };
                           return (
                             <div
@@ -1131,10 +1157,10 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                     <span className="text-xs text-white/70">Font size: {sitrepLatestFontSize}px</span>
                   </div>
                   <p className="text-white whitespace-pre-wrap" style={{ fontSize: `${sitrepLatestFontSize}px` }}>
-                    {activeSitrepTab === 1 && 'Reporting Unit: Sector Operations Center. Primary POC LCDR Sarah Mitchell. Staffing at 92% with full watch rotation coverage.'}
+                    {activeSitrepTab === 1 && 'Reporting Unit: DHS HQ Command Center. Primary POC: Deputy Director of Operations, J. Harmon. All three FIFA World Cup sector commands (Seattle, San Francisco, Miami) reporting. Full emergency staffing activated. Incident command structure operational across all sectors.'}
                     {activeSitrepTab === 2 && (
                       <>
-                        {'Executive Summary: Operational tempo remains steady. Maritime security zones active with high compliance. No significant incidents reported in the last 12 hours.\n'}
+                        {'Executive Summary: Three confirmed UAS incursions neutralized by DHS Counter-UAS assets across FIFA World Cup venue sectors on June 28, 2026.\n\nUAS #1 — 0847 PDT: Chinese-manufactured quadcopter intercepted over Lumen Field, Seattle. Counter-UAS radar detected inbound target at 1,200ft AGL. RF disruption forced controlled descent. No hazardous payload detected.\n\nUAS #2 — 0923 PDT: Second UAS neutralized in Levi\'s Stadium restricted airspace, San Francisco. Similar profile to UAS #1. Debris recovered by FBI Evidence Response Team.\n\nUAS #3 — 1214 EDT: Third UAS engaged and downed 0.8nm northeast of Hard Rock Stadium, Miami. Modified DJI Matrice 300 variant with expanded payload bay. Debris secured.\n\nAll three UAS linked to Grist Mill intelligence (June 27) regarding Chinese vessel barge at Port of Seattle carrying suspected UAS cargo. Threat posture elevated to HIGH at all 16 FIFA World Cup host venues. FAA TFR expanded to 30nm radius. CBP boarding team inspecting vessel at Port of Seattle.\n\n'}
                         <a
                           href="#"
                           onClick={(e) => {
@@ -1146,14 +1172,14 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                         >
                           Cutter Vessel 001
                         </a>
-                        {' is in preparing to conduct a patrol of Zone Alpha.'}
+                        {' has been redirected from routine patrol to enforce the expanded maritime security zone around Port of Seattle and support CBP vessel inspection operations.'}
                       </>
                     )}
-                    {activeSitrepTab === 9 && 'Risk to Mission: Low. No credible threats or disruptions anticipated. Monitoring continues with elevated readiness posture.'}
-                    {activeSitrepTab === 10 && 'Outstanding RFI/RFR: None at this time. All pending requests resolved in current operational period.'}
-                    {activeSitrepTab === 11 && 'Previous 14‑day Critical Incident Reporting: No critical incidents requiring follow‑on reporting. Prior advisories have been closed.'}
-                    {activeSitrepTab === 12 && 'General Comments: Interagency coordination remains strong. Next brief scheduled for 1800L.'}
-                    {activeSitrepTab === 13 && 'Imagery: No new imagery submitted. Last update includes routine aerial reconnaissance set dated 02/03/2026.'}
+                    {activeSitrepTab === 9 && 'Risk to Mission: HIGH. Coordinated UAS incursions across three geographically dispersed World Cup venues confirm a planned, multi-vector threat. Additional UAS assets may remain undetected or pre-positioned near other venues. Counter-UAS detection and interdiction posture at maximum readiness. Risk of follow-on attacks assessed as moderate-to-high for the next 48 hours. Cyber-enabled command links under investigation by CISA.'}
+                    {activeSitrepTab === 10 && 'Outstanding RFI/RFR:\n(1) FBI Cyber Division forensic analysis of recovered UAS flight controllers from all three sites — ETA 12 hours.\n(2) CBP maritime inspection report on Chinese vessel barge at Port of Seattle — boarding team on scene, ETA 6 hours.\n(3) CISA assessment of potential cyber-enabled UAS command-and-control infrastructure — ETA 18 hours.\n(4) DoD Northern Command Counter-UAS augmentation request for remaining World Cup venues — approval pending.\n(5) NRO satellite imagery tasking for Port of Seattle and surrounding maritime approaches — imagery received, analysis in progress.'}
+                    {activeSitrepTab === 11 && 'Previous 14-day Critical Incident Reporting:\n• June 27, 2026 2145 EDT — Grist Mill intelligence report: credible UAS threat via Chinese vessel barge inbound to Port of Seattle. Immediate dissemination to all sector commands. Threat posture elevated.\n• June 28, 2026 0847 PDT — UAS #1 intercepted and neutralized over Lumen Field, Seattle Sector. Counter-UAS RF disruption. No casualties.\n• June 28, 2026 0923 PDT — UAS #2 intercepted and neutralized at Levi\'s Stadium, San Francisco Sector. Similar engagement profile. FBI ERT on scene.\n• June 28, 2026 1214 EDT — UAS #3 intercepted and neutralized near Hard Rock Stadium, Miami Sector. Modified payload bay variant. All three UAS linked to same threat actor per preliminary FBI assessment.'}
+                    {activeSitrepTab === 12 && 'General Comments: DHS Secretary briefed at 1300 EDT. NSC Principals Committee convening at 1500 EDT. FAA has expanded Temporary Flight Restrictions to 30nm radius around all active World Cup venues. FIFA security liaison notified and implementing enhanced venue access controls. Public messaging strategy under development by DHS Office of Public Affairs in coordination with White House Communications. Congressional notification completed. Five Eyes intelligence sharing on UAS threat activated. Next operational briefing scheduled for 1800 EDT. All sector commands directed to maintain maximum readiness posture until further notice.'}
+                    {activeSitrepTab === 13 && 'Imagery:\n• UAS debris field photography from all three intercept sites catalogued and transmitted to FBI Laboratory Division.\n• NRO satellite imagery of Port of Seattle vessel barge captured at 0630 PDT — analysis confirms vessel matches Grist Mill intelligence description.\n• Counter-UAS radar track logs preserved for all three engagements (Seattle 0844-0847 PDT, San Francisco 0920-0923 PDT, Miami 1211-1214 EDT).\n• Lumen Field security camera footage of UAS #1 approach vector archived and transmitted to FBI.\n• Hard Rock Stadium perimeter camera footage of UAS #3 descent captured and secured.'}
                   </p>
                 </div>
                 <div className="mt-2">
@@ -1296,7 +1322,7 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
                       {/* Header */}
                       <div className="flex items-center justify-between">
                         <Label className="text-white text-sm">
-                          New Draft SITREP for {regions.find(r => r.id === selectedRegion)?.name || 'Unknown Region'}
+                          New Draft SITREP for {selectedRegions.includes(ALL_AORS_ID) || selectedRegions.length === 0 ? 'All AORs' : selectedRegions.length === 1 ? regions.find(r => r.id === selectedRegions[0])?.name || 'Unknown Region' : `${selectedRegions.length} AORs`}
                         </Label>
                       </div>
 
@@ -2010,6 +2036,163 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
             )}
           </div>
         </div>
+      </div>
+
+      {/* Active Incidents Within AOR */}
+      <div
+        className="border border-border rounded-lg overflow-hidden"
+        style={{ background: 'linear-gradient(90deg, rgba(104, 118, 238, 0.08) 0%, rgba(0, 0, 0, 0) 100%), linear-gradient(90deg, rgb(20, 23, 26) 0%, rgb(20, 23, 26) 100%)' }}
+      >
+        <div
+          className={`p-3 ${expandedChildIncidents.has('active-incidents-aor') ? 'border-b border-border' : ''} cursor-pointer`}
+          onClick={() =>
+            setExpandedChildIncidents(prev => {
+              const next = new Set(prev);
+              if (next.has('active-incidents-aor')) next.delete('active-incidents-aor'); else next.add('active-incidents-aor');
+              return next;
+            })
+          }
+        >
+          <div className="flex items-start gap-2">
+            {expandedChildIncidents.has('active-incidents-aor') ? (
+              <ChevronDown className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
+            ) : (
+              <ChevronRight className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
+            )}
+            <span className="caption text-white">Active Incidents Within {selectedRegionName}</span>
+          </div>
+        </div>
+        {expandedChildIncidents.has('active-incidents-aor') && (
+          <div className="p-3 space-y-2 bg-card/50">
+            {([
+              {
+                id: 'seattle-wc',
+                label: 'Seattle FIFA World Cup Games',
+                detail: 'Lumen Field — Credible threat assessment & UAS intercept. Threat posture HIGH.',
+                coords: { lon: -122.3321, lat: 47.5952 },
+                sitrep: {
+                  1: 'Reporting Unit: Seattle Sector Command — Lumen Field Joint Operations Center. Primary POC: SSA D. Nakamura, FBI JTTF Seattle. Full emergency staffing activated. Counter-UAS and tactical response teams on scene. Unified command with Seattle PD, FBI, and CISA.',
+                  2: 'Executive Summary: UAS #1 intercepted at 0847 PDT over Lumen Field during pre-match security operations. Counter-UAS radar detected inbound target at 0844 PDT at 1,200ft AGL approaching from the northwest over Elliott Bay. RF disruption system engaged at 0846 PDT, forcing controlled descent onto the north parking lot. UAS identified as Chinese-manufactured DJI Matrice 300 variant with modified payload bay — no hazardous materials detected in preliminary field assessment. FBI Evidence Response Team secured debris at 0855 PDT. Separate credible threat from domestic extremist cell remains under active surveillance in Pioneer Square. Two suspects under continuous FBI monitoring. Tactical teams pre-positioned at Lumen Field perimeter. Threat posture elevated to HIGH. All venue entry points operating under enhanced screening protocols.',
+                  9: 'Risk to Mission: HIGH. Confirmed UAS engagement combined with active domestic extremist surveillance creates compound threat environment. Counter-UAS detection radius expanded to 10nm. Additional UAS assets may be pre-positioned in the Seattle metropolitan area. Risk of follow-on attack assessed as moderate for next 24 hours.',
+                  10: 'Outstanding RFI/RFR:\n(1) FBI forensic analysis of UAS #1 flight controller and payload bay — in progress at Seattle Field Office, ETA 8 hours.\n(2) Grist Mill follow-up on vessel barge cargo manifest — CBP boarding team at Port of Seattle.\n(3) Domestic extremist suspect movement analysis from Pioneer Square surveillance — FBI updating hourly.',
+                  11: 'Previous 14-day Critical Incident Reporting:\n• June 27, 2026 2145 EDT — Grist Mill intelligence: UAS threat via Chinese vessel barge at Port of Seattle.\n• June 28, 2026 0844 PDT — Counter-UAS radar contact detected over Lumen Field.\n• June 28, 2026 0847 PDT — UAS #1 neutralized via RF disruption. Controlled descent to north parking lot.\n• June 28, 2026 0855 PDT — FBI ERT secured UAS debris. Forensic chain of custody established.',
+                  12: 'General Comments: Lumen Field match operations continuing under enhanced security posture. Spectator flow redirected away from UAS debris recovery zone. Seattle PD SWAT augmenting venue perimeter security. FAA TFR enforced at 30nm radius. Coast Guard enforcing expanded maritime security zone in Puget Sound. Next sector briefing at 1400 PDT.',
+                  13: 'Imagery:\n• Counter-UAS radar track log for UAS #1 (0844-0847 PDT) preserved and transmitted to FBI.\n• Lumen Field north security camera footage of UAS approach and descent archived.\n• FBI ERT debris field photography — 47 images catalogued.\n• NRO satellite imagery of Port of Seattle vessel barge received and under analysis.'
+                }
+              },
+              {
+                id: 'sf-wc',
+                label: 'San Francisco FIFA World Cup Games',
+                detail: 'Levi\'s Stadium — Suspicious package at Gate C & UAS intercept.',
+                coords: { lon: -121.9700, lat: 37.4033 },
+                sitrep: {
+                  1: 'Reporting Unit: San Francisco Sector Command — Levi\'s Stadium Joint Operations Center. Primary POC: TSA Federal Security Director, San Francisco Region. Full emergency staffing activated. Counter-UAS, EOD, and K9 units on scene. Unified command with Santa Clara PD, FBI San Francisco, and TSA.',
+                  2: 'Executive Summary: Dual-threat incident at Levi\'s Stadium on June 28, 2026. At 0915 PDT, suspicious unattended package discovered at Gate C screening checkpoint. 300-meter security perimeter established. K9 explosive detection sweep initiated at 0918 PDT. Simultaneously, at 0923 PDT, UAS #2 neutralized in Levi\'s Stadium restricted airspace. Counter-UAS radar detected target at 0920 PDT at 900ft AGL approaching from the south. RF disruption forced landing in an open field 0.3nm southeast of the stadium. UAS profile consistent with Seattle UAS #1 — Chinese-manufactured DJI Matrice 300 variant. FBI Evidence Response Team deployed to both the Gate C package and UAS debris site. EOD preliminary assessment of Gate C package: non-explosive, personal belongings in abandoned backpack. All-clear issued at 1045 PDT. Threat posture remains HIGH.',
+                  9: 'Risk to Mission: HIGH. Concurrent suspicious package and UAS incursion suggest potential diversionary tactics or coordinated multi-vector attack. Gate C screening operations resumed but with enhanced protocols. Counter-UAS posture at maximum. K9 teams conducting expanded sweeps of all venue perimeter areas.',
+                  10: 'Outstanding RFI/RFR:\n(1) FBI forensic analysis of UAS #2 flight controller — being transported to San Francisco Field Office lab, ETA 10 hours.\n(2) Gate C backpack owner identification — Santa Clara PD canvassing, FBI running fingerprint analysis.\n(3) Counter-UAS coverage gap analysis for South Bay approach vectors — in progress.',
+                  11: 'Previous 14-day Critical Incident Reporting:\n• June 27, 2026 2145 EDT — Grist Mill intelligence disseminated to all sector commands.\n• June 28, 2026 0915 PDT — Suspicious package reported at Gate C, Levi\'s Stadium.\n• June 28, 2026 0918 PDT — K9 sweep and EOD response initiated.\n• June 28, 2026 0920 PDT — Counter-UAS radar contact detected south of stadium.\n• June 28, 2026 0923 PDT — UAS #2 neutralized via RF disruption.\n• June 28, 2026 1045 PDT — Gate C package cleared as non-threat.',
+                  12: 'General Comments: Levi\'s Stadium match operations continuing under enhanced security. Gate C reopened at 1100 PDT with additional screening lanes. Santa Clara PD providing augmented perimeter patrols. FBI coordinating evidence between Gate C package and UAS #2 investigations to determine if linked. FAA TFR enforced. Next sector briefing at 1400 PDT.',
+                  13: 'Imagery:\n• Counter-UAS radar track log for UAS #2 (0920-0923 PDT) preserved.\n• Stadium south perimeter camera footage of UAS #2 approach archived.\n• FBI ERT photography of UAS #2 debris field — 38 images.\n• Gate C security camera footage of package discovery and EOD response archived.\n• K9 sweep documentation photography completed.'
+                }
+              },
+              {
+                id: 'miami-wc',
+                label: 'Miami FIFA World Cup Games',
+                detail: 'Hard Rock Stadium — CCTV cyber attack & UAS intercept.',
+                coords: { lon: -80.2390, lat: 25.9580 },
+                sitrep: {
+                  1: 'Reporting Unit: Miami Sector Command — Hard Rock Stadium Joint Operations Center. Primary POC: CISA Cybersecurity Advisor, Southeast Region. Full emergency staffing activated. Counter-UAS, CISA cyber response, and enhanced security patrols on scene. Unified command with Miami-Dade PD, FBI Miami, and CISA.',
+                  2: 'Executive Summary: Compound cyber-physical attack at Hard Rock Stadium on June 28, 2026. At 0830 EDT, sophisticated malware detected in the stadium CCTV surveillance network, affecting approximately 40 cameras across north and east concourses. CISA cyber response team isolated infected network segments by 0845 EDT. Backup analog cameras activated. At 1214 EDT, UAS #3 engaged and downed 0.8nm northeast of the stadium. Counter-UAS radar detected inbound target at 1211 EDT at 800ft AGL on a southwest approach. This was a modified DJI Matrice 300 with an expanded payload bay — the most sophisticated of the three UAS intercepted today. FBI Evidence Response Team secured debris at 1225 EDT. Preliminary analysis suggests the CCTV disruption may have been intended to create a surveillance gap timed with the UAS incursion. Threat posture HIGH. Enhanced foot patrols compensating for degraded camera coverage.',
+                  9: 'Risk to Mission: HIGH. The combination of cyber attack on surveillance systems and subsequent UAS incursion strongly suggests coordinated planning to exploit security gaps. CISA assessing whether the malware contains additional payloads or backdoors. Full CCTV restoration estimated at 4-6 hours. Counter-UAS posture at maximum with additional mobile units requested from DoD.',
+                  10: 'Outstanding RFI/RFR:\n(1) FBI forensic analysis of UAS #3 flight controller and expanded payload bay — highest priority, ETA 6 hours.\n(2) CISA full malware forensic analysis — identifying threat actor and attack vector, ETA 18 hours.\n(3) Cyber-UAS correlation analysis — determining if malware command infrastructure links to UAS control signals.\n(4) DoD Northern Command Counter-UAS augmentation — 2 additional mobile units requested for Hard Rock Stadium.',
+                  11: 'Previous 14-day Critical Incident Reporting:\n• June 27, 2026 2145 EDT — Grist Mill intelligence disseminated to all sector commands.\n• June 28, 2026 0830 EDT — Malware detected in Hard Rock Stadium CCTV network.\n• June 28, 2026 0845 EDT — Infected network segments isolated by CISA.\n• June 28, 2026 1211 EDT — Counter-UAS radar contact detected northeast of stadium.\n• June 28, 2026 1214 EDT — UAS #3 neutralized. Modified variant with expanded payload bay.\n• June 28, 2026 1225 EDT — FBI ERT secured UAS #3 debris.',
+                  12: 'General Comments: Hard Rock Stadium match operations continuing with enhanced physical security compensating for degraded CCTV. Miami-Dade PD SWAT augmenting venue security. FBI Cyber Division coordinating with CISA on combined cyber-physical threat analysis. State-sponsored actor suspected based on malware sophistication and coordination with UAS operations. FAA TFR enforced. Congressional delegation attending Miami match notified of security posture. Next sector briefing at 1500 EDT.',
+                  13: 'Imagery:\n• Counter-UAS radar track log for UAS #3 (1211-1214 EDT) preserved.\n• Hard Rock Stadium northeast perimeter camera footage of UAS #3 descent captured (cameras in that sector were unaffected by malware).\n• FBI ERT photography of UAS #3 debris field — 52 images, including expanded payload bay close-ups.\n• CISA network topology diagrams of infected CCTV segments documented.\n• Malware code samples captured and transmitted to CISA National Cybersecurity Center.'
+                }
+              }
+            ] as Array<{ id: string; label: string; detail: string; sitrep: Record<number, string>; coords: { lon: number; lat: number } }>).map((incident) => {
+              const isExpanded = expandedChildIncidents.has(incident.id);
+              const activeTab = wcIncidentTabs[incident.id] || 1;
+              return (
+                <div
+                  key={incident.id}
+                  className="rounded-md overflow-hidden"
+                  style={{ backgroundColor: 'rgba(139, 92, 246, 0.08)' }}
+                >
+                  <div
+                    className={`p-3 ${isExpanded ? 'border-b border-white/10' : ''}`}
+                  >
+                    <div className="flex items-start justify-between">
+                      <div
+                        className="flex items-start gap-2 flex-1 cursor-pointer"
+                        onClick={() =>
+                          setExpandedChildIncidents(prev => {
+                            const next = new Set(prev);
+                            if (next.has(incident.id)) next.delete(incident.id); else next.add(incident.id);
+                            return next;
+                          })
+                        }
+                      >
+                        {isExpanded ? (
+                          <ChevronDown className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
+                        ) : (
+                          <ChevronRight className="w-4 h-4 text-white flex-shrink-0 mt-0.5" />
+                        )}
+                        <div>
+                          <span className="caption text-white font-medium">{incident.label}</span>
+                          {!isExpanded && <p className="caption text-white/70 mt-1">{incident.detail}</p>}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            const mapEl = document.querySelector('arcgis-embedded-map') as any;
+                            if (mapEl?.view) {
+                              mapEl.view.goTo({ center: [incident.coords.lon, incident.coords.lat], zoom: 12 }, { duration: 1500 });
+                            }
+                          }}
+                          className="p-1 hover:bg-muted/30 rounded transition-colors"
+                          title="Zoom to location"
+                        >
+                          <Map className="w-3 h-3 text-white" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  {isExpanded && (
+                    <div className="p-3 space-y-3">
+                      <div className="flex items-center gap-1 overflow-x-auto border-b border-white/10">
+                        {sitrepSections.map((section) => {
+                          const isActive = activeTab === section.id;
+                          return (
+                            <button
+                              key={section.id}
+                              onClick={() => setWcIncidentTabs(prev => ({ ...prev, [incident.id]: section.id }))}
+                              className={`relative px-3 py-2 transition-colors whitespace-nowrap ${
+                                isActive ? 'text-accent' : 'text-foreground hover:text-accent'
+                              }`}
+                            >
+                              <span className="caption">{section.label}</span>
+                              {isActive && (
+                                <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-accent" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="bg-input-background border border-border rounded p-3 min-h-[120px]">
+                        <p className="caption text-white whitespace-pre-wrap">
+                          {incident.sitrep[activeTab] || ''}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Data Sources List */}
@@ -2871,7 +3054,7 @@ export function OverviewPhase({ data, onDataChange, onAddAIContext }: OverviewPh
         >
           <DialogHeader>
             <DialogTitle className="text-white">
-              SITREP for {filterMode === 'region' ? selectedRegionName : selectedIncidentName}
+              SITREP for DHS HQ
             </DialogTitle>
           </DialogHeader>
 
