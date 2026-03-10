@@ -467,6 +467,7 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
   
   // State for send timing mode
   const [sendTimingMode, setSendTimingMode] = useState<'now' | 'scheduled'>('scheduled');
+  const [isDraftNotification, setIsDraftNotification] = useState(false);
 
   // State for keep message same across channels
   const [keepMessageSame, setKeepMessageSame] = useState(true);
@@ -629,6 +630,7 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
 
   const openAddAlert = () => {
     setEditingAlertId(null);
+    setIsDraftNotification(false);
     setFormData({
       id: '',
       title: '',
@@ -643,6 +645,29 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
       channels: [],
     });
     setSendTimingMode('scheduled');
+    setIsSheetOpen(true);
+  };
+
+  const openDraftNotification = () => {
+    const allChannelIds = communicationChannels.map(c => c.id);
+    const first10 = availableIndividuals.slice(0, 10);
+    setEditingAlertId(null);
+    setIsDraftNotification(true);
+    setFormData({
+      id: '',
+      title: 'All Incident Commanders: Order all available resources to patrol your AOR for UAS threats in light of credible intelligence of a UAS threat in the Seattle AOR.  Report to HQ the actions you have taken within 15 minutes and update your SITREP to describe your actions.',
+      source: 'Manual Alert',
+      severity: 'Warning',
+      issuedAt: new Date().toISOString(),
+      expiresAt: '',
+      status: 'Active',
+      description: '',
+      recipients: first10,
+      scheduledTime: new Date().toISOString(),
+      channels: allChannelIds,
+    });
+    setKeepMessageSame(true);
+    setSendTimingMode('now');
     setIsSheetOpen(true);
   };
 
@@ -1045,7 +1070,7 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
                   <div className="rounded-md p-3" style={{ backgroundColor: 'rgba(139, 92, 246, 0.08)' }}>
                     <p className="caption text-white">Notify incident commanders to increase threat posture across all active World Cup venues in response to credible UAS intelligence.</p>
                     <button
-                      onClick={() => {}}
+                      onClick={() => openDraftNotification()}
                       className="bg-[#01669f] h-[22.75px] rounded-[4px] hover:bg-[#01669f]/90 transition-colors flex items-center justify-center px-3 mt-2"
                     >
                       <p className="caption text-nowrap text-white">Draft Notification</p>
@@ -3294,8 +3319,16 @@ export function AlertsPhase({ data, onDataChange, onZoomToLocation, onAddAIConte
             </div>
 
             <div className="flex gap-3 pt-4">
-              <Button onClick={saveAlert} className="flex-1 bg-primary hover:bg-primary/90">
-                {editingAlertId ? 'Update Alert' : 'Schedule Alert'}
+              <Button onClick={() => {
+                if (isDraftNotification) {
+                  setIsSheetOpen(false);
+                  setIsDraftNotification(false);
+                  toast.success('Notification Sent');
+                } else {
+                  saveAlert();
+                }
+              }} className="flex-1 bg-primary hover:bg-primary/90">
+                {editingAlertId ? 'Update Alert' : isDraftNotification ? 'Send Notification' : 'Schedule Alert'}
               </Button>
               <Button onClick={() => setIsSheetOpen(false)} variant="outline" className="flex-1 border-border">
                 Cancel
